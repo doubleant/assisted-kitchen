@@ -1,0 +1,2 @@
+ALTER TABLE public.recipe_favorites DROP CONSTRAINT recipe_favorites_kind_check;
+ALTER TABLE public.recipe_favorites ADD CONSTRAINT recipe_favorites_kind_check CHECK (kind = ANY (ARRAY['meal'::text, 'drink'::text, 'flavor'::text]));

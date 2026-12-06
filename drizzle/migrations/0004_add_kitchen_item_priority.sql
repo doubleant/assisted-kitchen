@@ -1,0 +1,2 @@
+ALTER TABLE public.kitchen_items ADD COLUMN is_priority boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN public.kitchen_items.is_priority IS 'Owner-selected ingredient priority for meal and drink suggestions.';

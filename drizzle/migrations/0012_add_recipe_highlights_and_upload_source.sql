@@ -1,0 +1,10 @@
+ALTER TABLE public.recipe_favorites ADD COLUMN is_uploaded boolean NOT NULL DEFAULT false;
+UPDATE public.recipe_favorites SET is_uploaded = true WHERE recipe->>'mealType' = 'Uploaded';
+CREATE TABLE public.recipe_highlights (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL DEFAULT auth.uid(), recipe_key text NOT NULL, recipe jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(user_id, recipe_key));
+GRANT SELECT, INSERT, DELETE ON public.recipe_highlights TO authenticated;
+GRANT ALL ON public.recipe_highlights TO service_role;
+ALTER TABLE public.recipe_highlights ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Owners read highlights" ON public.recipe_highlights FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+CREATE POLICY "Owners add highlights" ON public.recipe_highlights FOR INSERT TO authenticated WITH CHECK (user_id = (select auth.uid()));
+CREATE POLICY "Owners remove highlights" ON public.recipe_highlights FOR DELETE TO authenticated USING (user_id = (select auth.uid()));
+CREATE INDEX recipe_highlights_owner_date ON public.recipe_highlights(user_id, created_at DESC);

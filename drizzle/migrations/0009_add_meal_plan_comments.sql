@@ -1,0 +1,1 @@
+ALTER TABLE public.planned_meals ADD COLUMN comment text NOT NULL DEFAULT '';

@@ -1,0 +1,111 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795789655570,
+      "tag": "0000_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795789674590,
+      "tag": "0001_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795827121355,
+      "tag": "0002_kitchen_item_quantities",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795881830531,
+      "tag": "0003_add_kitchen_category_override",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795882336847,
+      "tag": "0004_add_kitchen_item_priority",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795884931783,
+      "tag": "0005_add_cooking_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795900152281,
+      "tag": "0006_premium_kitchen_tools",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795900506170,
+      "tag": "0007_make_premium_tools_free",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795901696656,
+      "tag": "0008_add_private_meal_planner",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795902314442,
+      "tag": "0009_add_meal_plan_comments",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795956892301,
+      "tag": "0010_add_restock_declines",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795998980588,
+      "tag": "0011_allow_flavor_favorites",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796096881599,
+      "tag": "0012_add_recipe_highlights_and_upload_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796261074774,
+      "tag": "0013_rename_kitchen_item",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796261095953,
+      "tag": "0014_rename_merge_skip_usage",
+      "breakpoints": true
+    }
+  ]
+}

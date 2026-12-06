@@ -1,0 +1,2 @@
+ALTER TABLE public.kitchen_items ADD COLUMN category_override text;
+COMMENT ON COLUMN public.kitchen_items.category_override IS 'Optional owner-selected category; null uses automatic keyword categorization.';

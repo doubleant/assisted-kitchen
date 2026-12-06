@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+  <!-- Sparse, faint food sketches scattered across the page -->
+  <g stroke="#5c7658" stroke-opacity="0.22">
+    <!-- pear -->
+    <path d="M110 120c-4 20-30 30-30 62 0 26 18 40 40 40s40-14 40-40c0-32-26-42-30-62-2-10-18-10-20 0Z"/><path d="M120 112c0-10 4-16 10-20"/>
+    <!-- carrot -->
+    <path d="M560 90l70 30-90 60Z"/><path d="M630 120l18-14M630 120l20 2M630 120l10 16"/>
+    <!-- tomato -->
+    <circle cx="380" cy="330" r="34"/><path d="M366 300l14 8 14-8M380 308v-12"/>
+    <!-- egg -->
+    <path d="M760 330c0-26 14-50 30-50s30 24 30 50-14 38-30 38-30-12-30-38Z"/>
+    <!-- bread loaf -->
+    <path d="M70 520c0-30 30-46 70-46s70 16 70 46v44H70Z"/><path d="M110 490l-8 20M140 486l-6 22M170 490l-8 20"/>
+    <!-- mushroom -->
+    <path d="M560 560c0-36 30-60 60-60s60 24 60 60Z"/><path d="M600 560v34c0 8 8 12 20 12s20-4 20-12v-34"/>
+    <!-- fish -->
+    <path d="M300 740c30-30 90-30 120 0-30 30-90 30-120 0Z"/><path d="M420 740l30-20v40Z"/><circle cx="330" cy="736" r="3"/>
+    <!-- leaf sprig -->
+    <path d="M780 700c-30 40-60 70-100 90M760 730c-20-4-30 6-30 20 18 2 28-8 30-20ZM730 760c-20-4-30 6-30 20 18 2 28-8 30-20ZM770 700c14-14 28-14 36-4-12 14-26 14-36 4Z"/>
+  </g>
+</svg>
