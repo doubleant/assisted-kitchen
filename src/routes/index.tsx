@@ -20,6 +20,8 @@ import { useCookingProfile } from "@/hooks/use-cooking-profile";
 import { cookingPreferencesForRecipes } from "@/lib/cooking-profile";
 import { HighlightButton } from "@/components/recipe-highlights";
 import { recipeFromTitle } from "@/lib/recipe-organization";
+import { AuthForm } from "@/components/auth-form";
+import { PasswordRecovery } from "@/components/password-recovery";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,17 +44,23 @@ const card = "rounded-2xl border bg-card p-6 shadow-sm";
 function Index() {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [recovering, setRecovering] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [aboutMeOpen, setAboutMeOpen] = useState(false);
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => { setSession(s); setReady(true); });
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      setReady(true);
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      if (event === "SIGNED_OUT") setRecovering(false);
+    });
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
     return () => data.subscription.unsubscribe();
   }, []);
   return (
     <main className="min-h-screen">
       <div className="mx-auto max-w-6xl px-5 py-12 md:py-16">
-        {session && <nav aria-label="Personal kitchen" className="mb-6 flex flex-wrap gap-2">
+        {session && !recovering && <nav aria-label="Personal kitchen" className="mb-6 flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => setAboutMeOpen(true)}><UserRound /> About Me</Button>
           <Button type="button" variant="outline" onClick={() => setHistoryOpen(true)}><Heart /> Favorites</Button>
           <Button asChild><Link to="/premium"><Crown /> Premium</Link></Button>
@@ -65,49 +73,15 @@ function Index() {
             <h1 className="font-display text-4xl leading-tight text-foreground md:text-6xl">Cook from what you already have.</h1>
             <p className="mt-4 text-lg text-muted-foreground">Log your grocery orders, keep your kitchen up to date, and get meal ideas built around it.</p>
           </div>
-          {session && (
+          {session && !recovering && (
             <button onClick={() => supabase.auth.signOut()} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-sm text-foreground hover:bg-accent">
               <LogOut className="size-4" /> Sign out
             </button>
           )}
         </header>
-        {!ready ? null : session ? <Kitchen key={session.user.id} userId={session.user.id} historyOpen={historyOpen} setHistoryOpen={setHistoryOpen} aboutMeOpen={aboutMeOpen} setAboutMeOpen={setAboutMeOpen} /> : <AuthForm />}
+        {recovering ? <PasswordRecovery /> : !ready ? null : session ? <Kitchen key={session.user.id} userId={session.user.id} historyOpen={historyOpen} setHistoryOpen={setHistoryOpen} aboutMeOpen={aboutMeOpen} setAboutMeOpen={setAboutMeOpen} /> : <AuthForm />}
       </div>
     </main>
-  );
-}
-
-function AuthForm() {
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setMsg(null);
-    if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMsg(error.message);
-    } else {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
-      if (error) setMsg(error.message);
-      else if (!data.session) setMsg("Check your email to confirm your account, then sign in.");
-    }
-    setBusy(false);
-  }
-  return (
-    <form onSubmit={submit} className={`${card} mx-auto max-w-md`}>
-      <h2 className="font-display text-2xl text-card-foreground">{mode === "in" ? "Sign in to your kitchen" : "Create your kitchen"}</h2>
-      <label htmlFor="email" className="mt-5 mb-2 block font-semibold text-card-foreground">Email</label>
-      <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
-      <label htmlFor="password" className="mt-4 mb-2 block font-semibold text-card-foreground">Password</label>
-      <input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
-      {msg && <p className="mt-4 text-sm text-foreground">{msg}</p>}
-      <button type="submit" disabled={busy} className={`${primaryBtn} mt-5 w-full`}>{mode === "in" ? "Sign in" : "Sign up"}</button>
-      <button type="button" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }} className="mt-4 w-full text-sm text-primary underline-offset-4 hover:underline">
-        {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
-      </button>
-    </form>
   );
 }
 

@@ -65,10 +65,26 @@ Tests mock provider requests and do not require spending OpenRouter credits. Sta
 3. Select a supported Node.js LTS runtime, at least 22.12. The repository already uses `@lovable.dev/vite-tanstack-config` 2.28.0, above Vercel's documented minimum for automatic Lovable deployment. No manual hosting rewrite is required. See [Vercel's Lovable deployment guide](https://vercel.com/docs/integrations/lovable).
 4. Add the environment variables above in Vercel Project Settings for each environment you intend to use. Keep the OpenRouter key server-only. Prefer separate limited provider keys for Preview and Production. Changes to browser `VITE_` settings require a new build; redeploy after configuring variables.
 5. Ensure the limiter SQL has been applied to the backend used by that environment. Preview and Production share quotas and data if they use the same backend.
-6. In the backend's authentication settings, set the production Site URL and allow the exact production and intended preview redirect URLs. The signup flow redirects to the current website origin.
+6. In the backend's authentication settings, set the production Site URL and allow the exact production and intended preview redirect URLs. Signup returns to the current website origin. Password recovery returns to `/reset-password` on that same origin; allow that full URL as well (see below).
 7. Review deployment logs and test sign-in, inventory, saved recipes, and privacy between two accounts. Then make one deliberate generation request, confirm a valid result and the expected provider usage, and test the cooldown before routing production traffic to it.
 
 No live database migration, deployment, provider key validation, or paid recipe test is performed by these files.
+
+## Recover an existing account
+
+This update adds **Forgot password?** on the sign-in screen and a `/reset-password` page. It uses the existing authentication service to email a recovery link and update the existing account's password. It does not recreate users or change their kitchen data, and needs no database migration, administrator key, or new environment variable.
+
+1. Upload the updated project files to the GitHub repository that Vercel deploys, preserving the folder structure, and wait for a new Ready deployment. Use the project's main production domain shown in Vercel, rather than an old individual deployment URL; old deployment URLs keep serving old code.
+2. In the original Lovable project, open **More → Users → Settings → Advanced → Redirect URLs**. Add the exact production website address and its recovery URL, such as `https://your-production-domain.example/reset-password`. Substitute your real domain. If testing a preview, add its exact recovery URL too. For a standalone Supabase backend, manage these under **Authentication → URL Configuration** instead. See [Lovable redirect settings](https://docs.lovable.dev/features/authentication#site-url-and-redirect-urls) and [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
+3. Open the updated website, click **Forgot password?**, and enter the email of the existing kitchen account. The app always gives a generic acknowledgement to avoid revealing which email addresses have accounts.
+4. Open the newest recovery email, choose a new password, and confirm it. Invalid or expired links offer a fresh reset request. If an older session requires additional verification, request a fresh recovery link instead of disabling authentication protections.
+5. After the app confirms the password was updated, return to the kitchen. To verify the new password, sign out and sign in again with it.
+
+If the email does not arrive, check Spam/Junk and the original backend's authentication/email logs and sending configuration. The app cannot guarantee inbox delivery. Lovable-managed email settings and a standalone Supabase project's email settings are separate. Do not delete the confirmed user or disable email confirmation as a password-reset workaround.
+
+For this deployment, use `https://assisted-kitchen-v1.vercel.app/` and allow `https://assisted-kitchen-v1.vercel.app/reset-password`. Request the reset from that main domain after the new deployment is Ready.
+
+The `/reset-password` page waits for authentication initialization and rejects initialization/link errors even when an older session remains in browser storage. Passwords and recovery tokens are not logged or written to browser storage by app code; the authentication client manages its session as before. See [Supabase password recovery](https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail).
 
 ## Cost controls and expected behavior
 
@@ -86,10 +102,10 @@ The project was originally built with [Lovable](https://lovable.dev). If GitHub 
 
 ## Validation of this update
 
-- All 121 tests across 18 test files passed, including mocked OpenRouter requests, provider errors, timeouts, quota failures, and no-automatic-generation regressions.
+- All 143 tests across 19 test files passed, including 21 authentication recovery checks, mocked OpenRouter requests, provider errors, timeouts, quota failures, and no-automatic-generation regressions.
 - TypeScript checks and focused checks of changed code passed. The original application's broad formatting was not rewritten.
 - The lockfile was refreshed with Bun and verified with a frozen offline install.
-- A Vercel production build passed, and its built server returned HTML successfully for `/` and `/premium` with external network access disabled.
+- A Vercel production build passed, and its built server returned HTML successfully for `/`, `/premium`, and `/reset-password` with external network access disabled.
 - The browser output contained no OpenRouter key references, provider request endpoint, or quota implementation.
 - The database script passed isolated PGlite checks for SQL execution, permissions, caps, cooldown, UTC reset, safe reapplication, and rejected reservations. PGlite queues one session; actual multi-session contention and Supabase authentication/API integration still need a test deployment.
 
